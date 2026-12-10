@@ -1,5 +1,7 @@
 # Phase 0 + 1 Implementation Plan: Professional Repo + Playable Secure Server
 
+> Historical document, not the active scope. Earlier integration proposals are retired. See the [current architecture](../architecture.md) and [current roadmap](../ROADMAP.md). No deployment or telemetry results are established by this document.
+
 **Goal:** Create a professional, English-only, public-ready GitHub repository for `luanti-network-lab`, and a secure playable Luanti (Mineclonia) server on an Ubuntu host using Podman rootless + quadlet, Tailscale, and nftables.
 
 **Architecture:** The repo is a portfolio-quality project (Apache-2.0, CI with gitleaks, conventional commits). The server runs as a Podman rootless pod managed by systemd (quadlet) on the Ubuntu host. Tailscale on the host provides the private overlay network; nftables applies a DENY-by-default host firewall. The Luanti container publishes UDP 30000 only to the Tailscale and LAN interfaces.
@@ -149,12 +151,12 @@ Write `README.md`:
 # Luanti Network Lab
 
 A secure Luanti (Mineclonia) server for a parent and child to play together,
-with a Dialogflow CX chatbot in the in-game chat.
+with a retired chatbot integration chatbot in the in-game chat.
 
 This repository is a **portfolio-grade home lab**: a real, observable
 infrastructure that teaches Linux, networking, security, containers, and the
 Google Cloud ecosystem (Terraform IaC, Secret Manager, Cloud Logging,
-Dialogflow CX, FinOps).
+retired chatbot integration, FinOps).
 
 > The game is the interface. The infrastructure is the lesson.
 
@@ -164,7 +166,7 @@ Dialogflow CX, FinOps).
 - 🧱 **DENY-by-default** host firewall with **nftables**
 - 🐳 Server runs as a **Podman rootless pod** managed by systemd (quadlet)
 - 🎮 **Mineclonia** game (Minecraft-like), world persisted in a volume
-- 🤖 In-game chatbot powered by **Dialogflow CX** (Phase 2)
+- 🤖 In-game chatbot powered by **retired chatbot integration** (Phase 2)
 - 🌍 GCP resources as **Terraform IaC** (Phase 2)
 - 💸 **FinOps**: budgets, alerts, and cost reporting (Phase 2)
 
@@ -173,7 +175,7 @@ Dialogflow CX, FinOps).
 ```text
 docs/            Architecture, threat model, experiments
 server/luanti/   Container image, quadlet unit, config, Lua mod
-server/bridge/   Python bridge: Luanti chat ↔ Dialogflow CX (Phase 2)
+server/bridge/   Python bridge: Luanti chat ↔ retired chatbot integration (Phase 2)
 infra/terraform/ GCP infrastructure as code (Phase 2)
 finops/          Cloud Billing cost reporting (Phase 2)
 firewall/        nftables configuration
@@ -416,7 +418,7 @@ Write `docs/architecture.md`:
             │  ┌────────────────┐  │
             │  │ Podman pod      │  │
             │  │  ├─ luanti     │  │  Mineclonia, :30000/udp
-            │  │  └─ bridge     │  │  FastAPI → Dialogflow CX (Phase 2)
+            │  │  └─ bridge     │  │  FastAPI → retired chatbot integration (Phase 2)
             │  └────────────────┘  │
             │  Tailscale + nftables│
             └──────────┬──────────┘
@@ -436,7 +438,7 @@ Write `docs/architecture.md`:
   namespace; `bridge` is only reachable from inside the pod.
 - **Luanti + Mineclonia**: game server with persistent world volume.
 - **Bridge (Phase 2)**: Python FastAPI service that forwards in-game chat to
-  Dialogflow CX and returns replies.
+  retired chatbot integration and returns replies.
 
 See `docs/gcp-architecture.md` (added in Phase 2) for the GCP side.
 ```
@@ -485,7 +487,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "luanti-bridge"
 version = "0.1.0"
-description = "Bridge between Luanti in-game chat and Dialogflow CX"
+description = "Bridge between Luanti in-game chat and retired chatbot integration"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -513,7 +515,7 @@ testpaths = ["tests"]
 
 Write `server/bridge/src/bridge/__init__.py`:
 ```python
-"""Luanti ↔ Dialogflow CX bridge package."""
+"""Luanti ↔ retired chatbot integration bridge package."""
 
 __version__ = "0.1.0"
 ```
