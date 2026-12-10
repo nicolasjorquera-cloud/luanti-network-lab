@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "luanti-bridge"
 version = "0.1.0"
-description = "Bridge between Luanti in-game chat and Dialogflow CX"
+description = "Historical bridge scaffold; not part of the current game server"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
