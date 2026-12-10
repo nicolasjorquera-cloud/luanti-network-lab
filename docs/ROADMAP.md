@@ -1,65 +1,41 @@
-# Roadmap & Project Status
+# Project status and scope
 
-Status of each phase and the decisions that shape the project. The design
-specification lives in [`docs/specs/`](specs/).
+This page describes the current game-server scope. Repository configuration and historical notes are not evidence of a fresh deployment or connectivity test.
 
-## Status
+## Current foundation
 
-| Phase | Deliverable | State |
-|---|---|---|
-| 0 | Professional scaffold (license, CI, gitleaks, docs) | ✅ done |
-| 1 | Secure playable Luanti (Mineclonia) server | ✅ done |
-| 2 | Chatbot on GCP: Dialogflow CX agent as Terraform, Python bridge, Lua mod, FinOps | next |
-| 3 | Moderator/personality; optional App Builder data store; automated FinOps report | planned |
-| 4 | Rust bridge port (reference implementation in Python) | planned |
-| 5 | Optional: KVM VMs, observability | planned |
+- Private Luanti/Mineclonia server, recorded as implemented in the existing project notes.
+- Rootless Podman container `luanti`, managed by the explicit systemd user service `luanti.service`.
+- Game-port publication on the host Tailscale address and a source-range UFW allowance.
+- Named world volume `luanti-world` and read-only game configuration.
+- Local service/container status and game logs.
 
-## Key decisions
+Actual access restrictions and a clean rebuild still need operator verification. Follow the [README checks](../README.md); do not treat their presence as a passed test.
 
-| Decision | Choice | Rationale |
-|---|---|---|
-| Deployment | Podman rootless + systemd unit | Portfolio value, clean host; explicit unit over quadlet generator (unreliable on a stale user manager) |
-| Network | Tailscale overlay = ACL; UFW DENY-by-default, Tailscale range only | Private zero-trust mesh; never exposed to the Internet **or LAN** |
-| Game | Mineclonia | Minecraft-like, familiar for a child |
-| Chatbot | Dialogflow CX, deterministic intents only | Cheap, fast, predictable; no LLM in the MVP |
-| Bridge | Python/FastAPI (MVP) → Rust (Phase 4) | Official SDK + velocity; Rust as a learning target |
-| Invocation | Mention the bot by name ("Mino") | Natural control |
-| Repository | Public, Apache-2.0, English-only, Conventional Commits, CI + gitleaks | Employability and visibility |
-| GCP | Terraform IaC, Secret Manager, Cloud Logging, FinOps budget | Deep, complete GCP story from day one |
+## Next step: Vector — planned
 
-## Errors encountered & fixes
+No Vector deployment or tested telemetry pipeline is claimed. Before implementation, define:
 
-Real problems hit while building Phase 1 and how they were resolved:
+1. Which service and game events are necessary for troubleshooting.
+2. Which addresses, device identifiers, player data, and chat content must be excluded or redacted.
+3. The destination, access restrictions, transport protection, and retention policy.
+4. How to verify collection and redaction without publishing real player data.
 
-- Podman install script used `VERSION_CODENAME` (noble) in the kubic URL → 404.
-  Fixed with an idempotent script that skips when Podman is already installed.
-- `debian:bookworm` ships an old `minetest-server` (no `luanti-server`) → switched
-  the base image to `debian:trixie-slim`.
-- The server binary is `/usr/games/luantiserver` (no hyphen) → corrected the
-  container `ENTRYPOINT`.
-- The `luanti` user (uid 30000) could not write host-owned volume data → fixed by
-  switching the world to a **Podman named volume** (`luanti-world`), so the
-  container runs unprivileged as the `luanti` user (no `--user 0`).
-- The server requires `--gameid`; the games directory is `/usr/share/luanti/games`
-  (not `subgames`) → Mineclonia is baked into the image and selected via `--gameid`.
-- Container ports must be published on the **pod**, not the container.
-- Quadlet generator did not re-run on a stale user systemd manager; `podman
-  generate systemd --new` also failed ("PID file not owned by root") → used an
-  explicit `Type=simple` systemd unit via `scripts/deploy-luanti-service.sh`.
-- The subgames volume seed failed silently (permissions) → removed the subgames
-  volume; the game is baked into the image.
-- `add-apt-repository ppa:minetestdevs/stable` hangs on this host (Launchpad
-  timeout) → fallback to Flatpak `org.luanti.luanti`.
-- Ubuntu noble `minetest` 5.6.1 is too old for the 5.10 server → the client must
-  be >= 5.10 (PPA/Flatpak).
+## Later, not committed milestones
 
-## Next steps
+Incident-response exercises and a separate Roblox project are possible future work. They are not implemented features of this lab. Extra proxies, service-identity infrastructure, cloud services, and chatbot integrations are outside the current scope. Existing scaffolds are retained, not represented as deployed components.
 
-1. **Phase 2** — Dialogflow CX agent (flows/intents/pages) as Terraform; service
-   account + Secret Manager + IAM + billing budget; Python bridge exposing
-   `/chat` and `/welcome` (sessions, rate limiting, Cloud Logging); Lua mod that
-   calls the bridge; unit tests with the CX API mocked; FinOps cost report.
-2. **Windows client** — Tailscale + Luanti client on the child's Windows machine.
-3. **Phase 3** — moderator/personality, optional App Builder data store,
-   automated FinOps report.
-4. **Phase 4** — port the bridge to Rust.
+## Recorded troubleshooting
+
+These are historical project notes, not new test results:
+
+- A Podman installation URL failed; the installer was made idempotent and skips an existing installation.
+- The base image changed to `debian:trixie-slim` to provide the expected server package.
+- The entrypoint was corrected to `/usr/games/luantiserver` and selects Mineclonia with `--gameid`.
+- World-directory permissions led to the named volume `luanti-world`; game files are baked into the image.
+- Quadlet/user-manager problems led to the explicit systemd user service. Earlier pod-specific port notes do not describe the current `podman run` service.
+- Client installation and version mismatches were encountered; check client/server compatibility.
+
+## Documentation status
+
+The dated design and implementation-plan documents are historical, not an active delivery schedule. [ADR-001](decisions/ADR-001-networking-zero-trust.md) preserves the networking decision. See the [current architecture](architecture.md) for the implemented configuration. No code, scaffold, or deployment configuration is deleted by this documentation cleanup.
