@@ -1,25 +1,30 @@
 # Contributing
 
-Thanks for your interest. This is a small learning homelab — keep changes small
-and observable.
+This is a small Linux learning lab. Keep changes focused, understandable, and backed by configuration or a reproducible check.
 
 ## Conventions
 
-- **English only** for code, comments, docs, and commit messages.
-- **Conventional Commits**: `feat:`, `fix:`, `docs:`, `ci:`, `chore:`, `infra:`.
-- **Prefer small focused commits** over large ones.
+- Use English for documentation, comments, and commit messages.
+- Prefer small commits using Conventional Commits, such as `docs:`, `fix:`, or `ci:`.
+- Separate implemented behavior from plans and test instructions from test results.
+- Do not turn a tool mentioned in a document into a claimed capability.
 
-## Checks
+## Existing checks
 
-CI runs these on every push — run them locally too:
+The [CI definition](.github/workflows/ci.yml) runs on pushes to `main` and on pull requests. The [secret-scan workflow](.github/workflows/gitleaks.yml) also runs on pushes. Do not assume that every check runs for a documentation-branch push.
+
+The existing CI includes these checks:
 
 ```bash
+shellcheck scripts/*.sh firewall/*.sh
 ruff check server/bridge
 pytest server/bridge/tests
-cd infra/terraform && terraform fmt -check && terraform validate
 ```
 
-## Security
+It also validates the retained Terraform scaffold and builds the game image. Scaffold checks do not demonstrate a running integration. Review actual workflow results before claiming a pass.
 
-Never commit credentials. The service account key lives in Secret Manager.
-Run `gitleaks detect` before pushing if you changed secrets-related files.
+## Security and privacy
+
+Never commit credentials, private addresses, device names, player data, or unredacted logs. Use placeholders in documentation and review the diff before committing. Do not assume a secrets-management service is deployed because it was mentioned in an older plan.
+
+See [SECURITY.md](SECURITY.md) for reporting limits.
