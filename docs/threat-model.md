@@ -1,40 +1,39 @@
-# Threat Model
+# Threat model and limitations
 
-## Trusted
+## Purpose
 
-- Parent, child, owned computers
-- Private Tailscale network (**the only trusted path**)
+This learning lab explores controlled access to a private Luanti/Mineclonia server. It does not claim complete protection for children or a finished Zero Trust architecture.
 
-## Untrusted
+## Assets and trust assumptions
 
-- Public Internet
-- **Local LAN / Wi-Fi** — NOT trusted (zero-trust: same as the Internet)
-- Unknown network traffic
-- Unexpected connection attempts
-- Unnecessary exposed services
+- The game world and its configuration.
+- Host and game credentials, permitted tailnet identities, and administrative access.
+- Player information and logs, which must not be published unredacted.
+- The deploying user and explicitly permitted clients; effective tailnet policy is external configuration.
 
-## Principles
+Public networks, local LAN/Wi-Fi membership alone, unknown traffic, and unapproved clients are not reasons to grant game access.
 
-1. **Zero trust** — Tailscale identity is the only ACL. Nothing binds to the
-   physical LAN; `tailscale0` is the single ingress path.
-2. **Minimize exposure** — nothing public, **nothing on LAN**.
-3. **Least privilege** — rootless containers, dedicated users.
-4. **Explicit access** — UFW allows only what is required (Tailscale range).
-5. **Observable behavior** — blocking UDP 30000 disconnects clients.
-6. **Reproducible** — everything rebuildable from this repo.
+## Controls present in the repository
 
-## Attack surface
+- Rootless Podman and a non-root user inside the image reduce host-privilege requirements.
+- The explicit user service publishes the game port on the host Tailscale address.
+- UFW setup sets deny-incoming defaults and allows game traffic by Tailscale source range.
+- Game configuration is mounted read-only; empty passwords and public server announcement are disabled.
+- Local systemd, container, and game logs support basic troubleshooting.
 
-- Luanti UDP 30000 — reachable **only** over Tailscale (`tailscale0`). No LAN
-  exposure by design.
-- SSH on the host — restricted to Tailscale only (recommended: `tailscale0:22`).
-- Tailscale DNS — only `100.100.100.100:53` accepted from `tailscale0`.
-- GCP APIs — protected by IAM service accounts (Phase 2).
+## What those controls do not establish
 
-## Tailscale as ACL (the design)
+- The UFW source-range rule is not an identity policy or an interface-specific game rule. Existing firewall rules are retained.
+- Tailnet membership alone does not demonstrate least-privilege authorization; no custom tailnet ACL policy is committed.
+- A compromised permitted client or account may still have a path to the game.
+- Rootless execution does not prove that the game or host has no vulnerabilities.
+- Logs existing locally do not demonstrate secure collection, redaction, protected transport, or appropriate retention.
+- Access restrictions do not replace player moderation, content safety, backups, updates, or an incident-response process.
 
-Tailscale is more than a VPN here: it **is** the access-control layer. Device
-identity in the tailnet is what grants access to the game. UFW does not trust
-any device address; it allows the Tailscale network range and drops everything
-else. A device not in the tailnet — whether on the public Internet *or the local
-LAN* — is indistinguishable from an attacker and is dropped.
+## Planned observability work
+
+Vector is a future option, not a deployed pipeline in this branch. Collection, redaction, transport, destination access, and retention must be defined before collecting data. Avoid unnecessary player identifiers or chat content and do not use real player data in public examples.
+
+## Verification status
+
+The [README](../README.md) provides manual checks. This documentation update does not claim that authorized-client access, unauthorized-client rejection, firewall behavior, or recovery was tested.
