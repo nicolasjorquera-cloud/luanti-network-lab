@@ -1,20 +1,22 @@
-# Experiment: block UDP 30000 and watch the client disconnect
+# Optional exercise: verify the game-access boundary
 
-## Goal
+## Status
 
-Prove that the firewall is the network boundary — blocking the game port
-disconnects the client.
+This is guidance for a future controlled lab exercise, not a test report. No result is claimed by this document or by the documentation cleanup.
 
-## Steps
+## Baseline
 
-1. Start the pod (`systemctl --user start luanti-pod`).
-2. Connect from Windows over Tailscale.
-3. Add a drop rule for UDP 30000 on `tailscale0`.
-4. Observe the client loses connection.
-5. Delete the rule; observe the client reconnects.
+First use the [README checks](../../README.md) to inspect `luanti.service`, the `luanti` container, logs, port publication, and the effective firewall rules. From an authorized client, verify game login and world loading.
 
-## Result
+## Before any disruptive test
 
-The game server is reachable **only** because the firewall allows it.
-Removing the allowance is immediately observable. The lab is designed to be
-broken and understood.
+- Use an isolated lab and arrange local console or another verified recovery path.
+- Record the exact rules and their ordering before making any change.
+- Define an explicit rollback procedure. Do not run the firewall setup blindly over a remote session.
+- Keep real addresses, device names, and player information out of screenshots or public reports.
+
+## Possible observations to record later
+
+Compare authorized game access with the behavior after a deliberately restricted game-access path, then verify rollback. Record service state, client behavior, relevant logs, and the effective rules. A UFW command succeeding alone does not prove that the game path was blocked.
+
+This file provides no rule-changing command, verified negative-access test, or observed disconnection/reconnection result.
