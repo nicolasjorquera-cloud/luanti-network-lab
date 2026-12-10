@@ -1,45 +1,44 @@
 # Architecture
 
-## Overview
+This diagram describes the default configuration in this branch, not a live connectivity or firewall test.
 
 ```text
-                    INTERNET
-                       │ (nothing public)
-            ┌──────────▼──────────┐
-            │   Ubuntu host        │
-            │  ┌────────────────┐  │
-            │  │ Podman pod      │  │
-            │  │  ├─ luanti     │  │  Mineclonia, :30000/udp
-            │  │  └─ bridge     │  │  FastAPI → Dialogflow CX (Phase 2)
-            │  └────────────────┘  │
-            │  Tailscale (ACL) +   │
-            │  UFW (zero-trust)    │
-            └──────────┬──────────┘
-                       │ 100.x.x.x:30000 (Tailscale ONLY)
-             ┌─────────┴─────────┐
-             │                   │
-        Ubuntu (parent)      Windows (child)
+Client permitted by the tailnet policy
+                  |
+          Tailscale overlay
+                  |
+Host Tailscale address, UDP 30000
+                  |
+Rootless Podman host-port publication
+                  |
+       Container: luanti
+       Luanti + Mineclonia
+                  |
+       Volume: luanti-world
+
+systemd user unit: luanti.service
+  starts the container and restarts it on failure
+
+Host firewall: UFW
+  deny incoming / allow outgoing defaults
+  game allowance based on Tailscale source range
 ```
 
-> **Zero trust:** there is no LAN path. The game binds only to the `tailscale0`
-> interface. A device outside the tailnet — whether on the public Internet or on
-> the physical LAN — is dropped by UFW.
+## Configuration behind the diagram
 
-## Components
+- [deploy-luanti-service.sh](../scripts/deploy-luanti-service.sh) reads the host Tailscale address and installs the explicit user service.
+- [luanti.service](../server/luanti/luanti.service) publishes UDP `30000` on that address, mounts the named world volume and read-only configuration, and uses `Restart=on-failure`.
+- [Containerfile](../server/luanti/Containerfile) installs Luanti and Mineclonia, selects the non-root `luanti` user, and writes the game log to `/var/lib/luanti/world/debug.txt`.
+- [minetest.conf](../server/luanti/minetest.conf) disables public server announcement and disallows empty game passwords. Listening inside the container and publishing a host port are different controls.
+- [setup-ufw.sh](../firewall/setup-ufw.sh) sets default policies and adds a game-port rule by source range. That rule is not itself restricted to `tailscale0` and does not remove pre-existing rules.
+- Tailnet membership and policy are external configuration; no custom tailnet ACL policy is committed here.
 
-- **Tailscale (host)**: private overlay network (WireGuard). The VPN endpoint
-  lives on the host; containers publish ports onto the `tailscale0` interface.
-- **UFW (host)**: DENY-by-default host firewall. **Only** UDP 30000 from the
-  Tailscale network range (`100.64.0.0/10`) is allowed. Nothing binds to the
-  physical LAN; those sources fall through to UFW's default drop policy.
-- **Podman (rootless)**: the `luanti` container runs unprivileged (container
-  root maps to the host user). Managed by an explicit systemd user unit
-  (`server/luanti/luanti.service`, deployed by `scripts/deploy-luanti-service.sh`).
-  Quadlet units are provided (`luanti.pod` / `luanti.container`) for hosts where
-  the podman system generator is available; stale user managers may not re-run
-  generators, so the explicit unit is the default.
-- **Luanti + Mineclonia**: game server with persistent world volume.
-- **Bridge (Phase 2)**: Python FastAPI service that forwards in-game chat to
-  Dialogflow CX and returns replies.
+## Boundaries and operational visibility
 
-See `docs/gcp-architecture.md` (added in Phase 2) for the GCP side.
+The intended game access path is through Tailscale. Actual exposure depends on the effective host firewall, existing rules, container networking, and tailnet policy. The repository alone does not prove that other paths are blocked.
+
+Current operational checks use systemd, Podman, and local game logs. Vector is planned, not installed or tested in this branch. Protecting collected data, transport, destinations, and retention must be designed before calling it a secure telemetry pipeline.
+
+The existing Quadlet files are alternatives, not the default shown above. Historical bridge and cloud scaffolds are retained but are not running components in this diagram.
+
+See [ADR-001](decisions/ADR-001-networking-zero-trust.md), the [current roadmap](ROADMAP.md), and the [README verification steps](../README.md).
