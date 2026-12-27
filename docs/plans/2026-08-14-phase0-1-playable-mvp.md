@@ -187,8 +187,8 @@ tailscale/       VPN setup notes
 
 Follow the phase 1 guides:
 
-1. [Tailscale setup](tailscale/README.md)
-2. [Server install](scripts/install.sh) (creates the Podman pod)
+1. [Tailscale setup](../../tailscale/README.md)
+2. [Server install](../../scripts/install.sh) (creates the Podman pod)
 3. Connect clients (Linux + Windows) to `100.x.x.x:30000`
 
 See `docs/architecture.md` for the full design and `docs/threat-model.md`
@@ -196,7 +196,7 @@ for the security model.
 
 ## License
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](../../LICENSE)
 ```
 
 - [ ] **Step 2: Write `CONTRIBUTING.md`**

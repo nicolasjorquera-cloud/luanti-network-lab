@@ -1,5 +1,9 @@
 # Luanti Network Lab
 
+[![CI](https://github.com/nicolasjorquera-cloud/luanti-network-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/nicolasjorquera-cloud/luanti-network-lab/actions/workflows/ci.yml)
+[![gitleaks](https://github.com/nicolasjorquera-cloud/luanti-network-lab/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/nicolasjorquera-cloud/luanti-network-lab/actions/workflows/gitleaks.yml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0)
+
 A personal Linux lab for running a private **Luanti/Mineclonia game server** with controlled access for children. The focus is understanding a small setup, documenting its limits, and learning basic Linux troubleshooting.
 
 ## Current setup
